@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:projects/services/auth/auth_service.dart';
+import 'package:projects/services/chat/chat_service.dart';
 import 'package:projects/components/my_button.dart';
 import 'package:projects/components/my_textfield.dart';
 
@@ -12,27 +13,32 @@ class Register extends StatelessWidget {
 
   Register({super.key, required this.onTap});
 
-  void register(BuildContext context) {
-    final _auth = AuthService();
-
-    if (_pwController.text == _confirmController.text) {
-      try {
-        _auth.signUpWithEmailPassword(
-          _emailController.text,
-          _pwController.text,
-        );
-      } catch (e) {
-        showDialog(
-          context: context,
-          builder: (context) => AlertDialog(title: Text(e.toString())),
-        );
-      }
-    } else {
+  void register(BuildContext context) async {
+    // FIX: was `AuthService()` — same constructor issue as login_page.dart.
+    if (_pwController.text != _confirmController.text) {
       showDialog(
         context: context,
         builder: (context) =>
             AlertDialog(title: Text('Password doesnt match!')),
       );
+      return;
+    }
+
+    try {
+      await AuthService.instance.signUpWithEmailPassword(
+        _emailController.text,
+        _pwController.text,
+      );
+      // signUpWithEmailPassword already logs in on success (see
+      // auth_service.dart), so a session — and access token — exists now.
+      ChatService.instance.connect();
+    } catch (e) {
+      if (context.mounted) {
+        showDialog(
+          context: context,
+          builder: (context) => AlertDialog(title: Text(e.toString())),
+        );
+      }
     }
   }
 
@@ -75,7 +81,6 @@ class Register extends StatelessWidget {
               obscureText: true,
               controller: _confirmController,
             ),
-
             SizedBox(height: 25),
             MyButton(text: "Register", onTap: () => register(context)),
             SizedBox(height: 10),

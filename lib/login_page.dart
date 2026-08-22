@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:projects/services/auth/auth_service.dart';
+import 'package:projects/services/chat/chat_service.dart';
 import 'package:projects/components/my_button.dart';
 import 'package:projects/components/my_textfield.dart';
 
@@ -10,19 +11,28 @@ class LoginPage extends StatelessWidget {
   final void Function()? onTap;
 
   LoginPage({super.key, required this.onTap});
-  void login(BuildContext context) async {
-    final authService = AuthService();
 
+  void login(BuildContext context) async {
+    // FIX: was `AuthService()` — AuthService only has a private
+    // `_internal()` constructor (it's a ChangeNotifier singleton), so this
+    // line didn't compile. Use the shared instance instead, same as
+    // AuthGate does.
     try {
-      await authService.signInWithEmailPassword(
+      await AuthService.instance.signInWithEmailPassword(
         _emailController.text,
         _pwController.text,
       );
+      // Open the chat WebSocket now that we have a fresh access token.
+      // AuthGate will rebuild into HomePage on its own via the
+      // ChangeNotifier listener — this just needs to fire once on success.
+      ChatService.instance.connect();
     } catch (e) {
-      showDialog(
-        context: context,
-        builder: (context) => AlertDialog(title: Text(e.toString())),
-      );
+      if (context.mounted) {
+        showDialog(
+          context: context,
+          builder: (context) => AlertDialog(title: Text(e.toString())),
+        );
+      }
     }
   }
 

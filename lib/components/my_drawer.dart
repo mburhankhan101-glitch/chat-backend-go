@@ -6,8 +6,9 @@ class MyDrawer extends StatelessWidget {
   const MyDrawer({super.key});
 
   void logout() {
-    final _auth = AuthService();
-    _auth.signOut();
+    // Use the singleton instance of AuthService
+    final auth = AuthService.instance;
+    auth.signOut();
   }
 
   @override
@@ -49,7 +50,6 @@ class MyDrawer extends StatelessWidget {
               leading: Icon(Icons.settings),
               onTap: () {
                 Navigator.pop(context);
-
                 Navigator.push(
                   context,
                   MaterialPageRoute(builder: (context) => SettingsPage()),

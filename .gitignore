@@ -1,0 +1,37 @@
+# Binaries for programs and plugins
+*.exe
+*.exe~
+*.dll
+*.so
+*.dylib
+bin/
+chat-backend
+server
+
+# Environment variables (CRITICAL: Do not remove this)
+.env
+.env.local
+.env.example
+
+# Go workspace file
+go.work
+go.work.sum
+
+# Vendor directory
+vendor/
+
+# Test binaries and profiling data
+*.test
+*.out
+coverage.txt
+profile.out
+
+# IDE and Editor directories
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# OS-specific files
+.DS_Store
+Thumbs.db
